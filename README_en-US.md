@@ -8,14 +8,9 @@
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blueviolet">
 </div>
 <div>
-    <img alt="license" src="https://img.shields.io/github/license/taojy123/KeymouseGo">
+    <img alt="license" src="https://img.shields.io/github/license/slvain27/KeymouseGo">
     <img alt="language" src="https://img.shields.io/badge/python-%3E%3D%203.7-green">
-    <img alt="stars" src="https://img.shields.io/github/stars/taojy123/KeymouseGo?style=social">
-</div>
-<div>
-    <a href="https://deepwiki.com/taojy123/KeymouseGo">
-        <img src="https://devin.ai/assets/deepwiki-badge.png" alt="Ask DeepWiki.com" height="20"/>
-    </a>
+    <img alt="stars" src="https://img.shields.io/github/stars/slvain27/KeymouseGo?style=social">
 </div>
 <br>
 
@@ -32,6 +27,8 @@ Usage:
   + Free users away from works that are simple and repetitive
   + You can record the necessary operations once and left the rest of works to computer
 
+> This project is a modified fork of [taojy123/KeymouseGo](https://github.com/taojy123/KeymouseGo). See [Improvements](#improvements) for what has been changed.
+
 
 # Table of content
 
@@ -46,12 +43,13 @@ Usage:
   - [Tips](#tips)
   - [Grammar of scripts](#grammar-of-scripts)
   - [Advanced Operations](#advanced-operations)
-- [About me](#about-me)
-- [Contributors](#contributors)
+- [Improvements](#improvements)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
 
 # Installation
 
-This program is written in `Python` and packed as executable file. You can download [release version](https://github.com/taojy123/KeymouseGo/releases) directly without installation of Python.
+This program is written in `Python` and packed as executable file. You can download [release version](https://github.com/slvain27/KeymouseGo/releases) directly without installation of Python.
 
 ### Bundle with source code
 
@@ -70,6 +68,8 @@ This program is written in `Python` and packed as executable file. You can downl
 ```
 
 The executable program would appear at folder `your_poject_location/dist`.
+
+> Note: on Python 3.11+, `pyWinhook` has no prebuilt wheel (it requires MSVC to build). This repo bundles a pure-ctypes fallback hook `Recorder/Win32Hook.py`, so no compiler is needed. When packaging, it is recommended to also add `--hidden-import Recorder.Win32Hook` and `--collect-data qt_material`.
 
 # Usage
 
@@ -156,34 +156,24 @@ The script is saved in `json5` format, in which each line represents an event
 
 ## Advanced Operations
 
-Please check [wiki](https://github.com/taojy123/KeymouseGo/wiki/Document#grammar)
+Please check the original project [wiki](https://github.com/taojy123/KeymouseGo/wiki/Document#grammar)
 
-# About me
+# Improvements
 
-I'm Tao Jiayuan, with commonly used id taojy123, tao.py on Internet
+Built on top of [taojy123/KeymouseGo](https://github.com/taojy123/KeymouseGo), this repo adds:
 
-My personal site [tslow.cn](https://tslow.cn) organizes and lists a collection of 'personal projects' and 'gadgets'.
+1. **Fix stuck modifier keys on interruption**: when a running script is stopped while `Ctrl` / `Shift` / `Alt` (or a mouse button) is held down, the program now auto-releases it, so you no longer need to press the key twice. The same applies on normal completion, exception, pause, and window close.
 
-You can refer my newly published articles on [jianshu](http://jianshu.tslow.cn) and watch my technology sharing and life documentary on [bilibili](https://space.bilibili.com/145137942)
+2. **More readable logs**: logs are now human-friendly (e.g. `#12  keyboard down LeftCtrl  delay 100ms`) with an action index and pixel + relative coordinates, instead of the old machine format (`mouse move at [...] after 403ms`).
 
-My Email: taojy123@163.com
+3. **Pure-ctypes hook fallback**: added `Recorder/Win32Hook.py`, a pure-ctypes implementation of `WH_KEYBOARD_LL` / `WH_MOUSE_LL` replacing `pyWinhook` (which has no prebuilt wheel on Python 3.11+). The original `pyWinhook` is still preferred when available.
 
-----------------------
+4. **Centralized log text**: added `Event/EventText.py` to keep log wording and unit conversion in one place, making them easy to customize.
 
-# Contributors
+# License
 
-[![Contributors](https://contrib.rocks/image?repo=taojy123/keymousego)](https://github.com/taojy123/keymousego/graphs/contributors)
+This project keeps the original [GPL-3.0](LICENSE) license.
 
+# Acknowledgements
 
-If you are a developer and interested in this project, you can check the progress in branch [**dev**](https://github.com/taojy123/KeymouseGo/tree/dev). and you are welcomed to participating by opening pull request to branch [**dev**](https://github.com/taojy123/KeymouseGo/tree/dev).
-
-Thanks to free develop tool provided by JetBrains
-
-<a href="https://www.jetbrains.com/?from=KeymouseGo"><img src="https://raw.githubusercontent.com/taojy123/KeymouseGo/master/jetbrains-variant-2.png" height="80"></a>
-
-----------------------
-
-
-
-
-
+This project is a modified fork of [taojy123/KeymouseGo](https://github.com/taojy123/KeymouseGo). Thanks to [taojy123](https://github.com/taojy123) for the open-source work.
