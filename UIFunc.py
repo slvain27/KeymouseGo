@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox
 from PySide6.QtMultimedia import QSoundEffect
 from loguru import logger
 
-from Event import ScriptEvent, flag_multiplemonitor, release_pressed
+from Event import ScriptEvent, release_pressed
 from Plugin.Manager import PluginManager
 from UIView import Ui_UIView
 
@@ -257,9 +257,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
                         return
             # 录制事件
             if self.state == State.RECORDING:
-                if event.event_type == 'EM' and not flag_multiplemonitor:
-                    tx, ty = event.action
-                    event.action = ['{0}%'.format(tx), '{0}%'.format(ty)]
+                # 坐标已经在 Recorder 里保存为屏幕像素（int），这里原样保留，不再转成 "%" 字符串
                 event_dict = event.__dict__
                 event_dict['type'] = 'event'
                 # PluginManager.call_record(event_dict)

@@ -1,4 +1,3 @@
-import re
 import pyperclip
 import win32api
 
@@ -103,53 +102,64 @@ class WindowsEvent(Event):
     def describe(self) -> str:
         return describe_event(self.event_type, self.action_type, self.action, self.delay, SW, SH)
 
+    @staticmethod
+    def _to_px(value, screen_len):
+        """把脚本里的坐标统一换算成像素 int：
+        - int：绝对像素，直接返回
+        - float：0~1 相对比例，乘屏幕宽高
+        - "0.5638%" 字符串：旧版相对坐标，解析后乘屏幕宽高
+        解析不了返回 None
+        """
+        if value is None or screen_len is None:
+            return None
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float):
+            return int(value * screen_len)
+        try:
+            return int(float(str(value).strip().rstrip('%')) * screen_len)
+        except (TypeError, ValueError):
+            return None
+
     # 改变坐标
     # pos 为包含横纵坐标的元组
-    # 值为int型:绝对坐标
-    # 值为float型:相对坐标
+    # 值为 int 型：绝对像素坐标，直接保存
+    # 值为 float 型：0~1 相对坐标，乘屏幕宽高转像素
     def changepos(self, pos: tuple):
         if self.event_type == 'EM':
             x, y = pos
-            if isinstance(x, int):
-                self.action[0] = int(x * 65535 / SW)
-            else:
-                self.action[0] = int(x * 65535)
-            if isinstance(y, int):
-                self.action[1] = int(y * 65535 / SH)
-            else:
-                self.action[1] = int(y * 65535)
+            self.action[0] = int(x) if isinstance(x, int) else int(x * SW)
+            self.action[1] = int(y) if isinstance(y, int) else int(y * SH)
 
     # 执行操作
     def execute(self, thd=None):
         self.sleep(thd)
 
         if self.event_type == 'EM':
+            # 统一换算成像素坐标：
+            # - int：绝对像素（新脚本直接存像素）
+            # - float / "0.5638%" 字符串：相对比例（旧脚本），乘屏幕宽高转像素
             x, y = self.action
-            # 兼容旧版的绝对坐标
-            if not isinstance(x, int) and not isinstance(y, int):
-                x = float(re.match('([0-1].[0-9]+)%', x).group(1))
-                y = float(re.match('([0-1].[0-9]+)%', y).group(1))
+            x = self._to_px(x, SW)
+            y = self._to_px(y, SH)
 
             if self.action == [-1, -1]:
                 # 约定 [-1, -1] 表示鼠标保持原位置不动
                 pass
-            else:
+            elif x is not None and y is not None:
                 # 挪动鼠标 普通做法
                 # ctypes.windll.user32.SetCursorPos(x, y)
                 # or
                 # win32api.SetCursorPos([x, y])
 
                 # 更好的兼容 win10 屏幕缩放问题
-                if isinstance(x, int) and isinstance(y, int):
-                    if numofmonitors > 1:
-                        win32api.SetCursorPos([x, y])
-                    else:
-                        nx = int(x * 65535 / SW)
-                        ny = int(y * 65535 / SH)
-                        win32api.mouse_event(win32con.MOUSEEVENTF_ABSOLUTE | win32con.MOUSEEVENTF_MOVE, nx, ny, 0, 0)
+                if numofmonitors > 1:
+                    win32api.SetCursorPos([x, y])
                 else:
-                    nx = int(x * 65535)
-                    ny = int(y * 65535)
+                    nx = int(x * 65535 / SW)
+                    ny = int(y * 65535 / SH)
                     win32api.mouse_event(win32con.MOUSEEVENTF_ABSOLUTE | win32con.MOUSEEVENTF_MOVE, nx, ny, 0, 0)
 
             if self.action_type == 'mouse left down':

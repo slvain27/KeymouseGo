@@ -10,7 +10,6 @@ except ImportError:
     HOOK_BACKEND = 'builtin-ctypes'
 
 import win32api
-from Event import ScreenWidth as SW, ScreenHeight as SH, flag_multiplemonitor
 from loguru import logger
 import Recorder.globals as globalv
 import collections
@@ -84,9 +83,10 @@ def get_mouse_event(event):
     globalv.latest_time = globalv.current_ts()
 
     record_signals.cursor_pos_change.emit(pos)
-    if not flag_multiplemonitor:
-        x, y = pos
-        pos = (x / SW, y / SH)
+    # 直接保存屏幕像素坐标（int），脚本里一眼能看懂、编辑更方便。
+    # 旧版保存的是相对比例（如 "0.5638%"），回放端仍兼容解析，不影响旧脚本。
+    x, y = pos
+    pos = (int(x), int(y))
 
     sevent = globalv.ScriptEvent({
         'delay': delay,

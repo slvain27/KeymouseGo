@@ -1,7 +1,7 @@
 """把脚本事件翻译成方便人阅读的描述
 
-脚本里存的是相对坐标（形如 ``"0.489%"`` 的 0~1 比例值），人看着费劲，
-这里统一换算成屏幕像素，同时保留相对坐标，方便对着日志改脚本。
+脚本里现在直接保存屏幕像素坐标（int），人看着直观、编辑也方便。
+这里把各种坐标格式（像素 int / 旧版相对比例 float / "0.489%" 字符串）统一换算成像素显示。
 """
 
 MOUSE_ACTIONS = {
@@ -48,7 +48,11 @@ def _format_delay(delay) -> str:
 
 
 def _to_px(value, screen_len):
-    """把脚本里的坐标（像素整数 / 0~1 比例 / "0.489%" 字符串）统一换算成像素"""
+    """把脚本里的坐标统一换算成像素：
+    - int：绝对像素，直接返回
+    - float：0~1 相对比例，乘屏幕宽高
+    - "0.489%" 字符串：旧版相对坐标（0~1 小数 + % 后缀），解析后乘屏幕宽高
+    """
     if value is None or screen_len is None:
         return None
     if isinstance(value, bool):
@@ -63,18 +67,6 @@ def _to_px(value, screen_len):
         return None
 
 
-def _to_ratio(value):
-    """把坐标换算成 0~1 的比例，取不到时返回 None"""
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        return float(value)
-    try:
-        return float(str(value).strip().rstrip('%'))
-    except (TypeError, ValueError):
-        return None
-
-
 def _format_pos(action, screen_w, screen_h) -> str:
     if not isinstance(action, (list, tuple)) or len(action) < 2:
         return ''
@@ -85,14 +77,8 @@ def _format_pos(action, screen_w, screen_h) -> str:
     px, py = _to_px(x, screen_w), _to_px(y, screen_h)
     if px is None or py is None:
         return '位置 ({0}, {1})'.format(x, y)
-
-    text = '({0}, {1})'.format(px, py)
-    # 脚本里存的是相对坐标时，把原值也带上，方便直接改脚本
-    if not isinstance(x, int) or not isinstance(y, int):
-        ratio_x, ratio_y = _to_ratio(x), _to_ratio(y)
-        if ratio_x is not None and ratio_y is not None:
-            text += ' 相对 {0:.1f}%,{1:.1f}%'.format(ratio_x * 100, ratio_y * 100)
-    return text
+    # 脚本里直接存像素坐标，这里直接显示像素即可
+    return '({0}, {1})'.format(px, py)
 
 
 def _is_stay_still(action) -> bool:
